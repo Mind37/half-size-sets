@@ -1,7 +1,7 @@
 ---
 title: "Counting half-size independent sets in regular and nearly regular uniform hypergraphs"
 author: '`Bill Parker\\[2pt]\small Mind37`{=latex}'
-date: "December 12, 2026"
+date: "Revised draft, December 12, 2026"
 documentclass: article
 classoption: [11pt]
 geometry: [letterpaper, margin=1in]
@@ -28,52 +28,66 @@ header-includes: |
   \clubpenalty=10000
   \raggedbottom
 abstract: |
-  Given a $2h$-uniform hypergraph on $2m$ vertices, we count the $m$-sets meeting each edge in at most $h$ vertices. Regularity forces every such set to bisect every edge. For $h=1$ and $h=m-1$, regular instances admit a polynomial-time counting algorithm, even after a fixed number of edge additions. For every polynomial-time computable choice $2\le h(m)\le m-2$, feasibility is $\np$-complete even at degree $3h$ with exactly $3m$ edges. Counting complementary pairs is $\cp$-complete under parsimonious reductions. Counting individual sets is $\cp$-complete under a one-query counting reduction. Adding a single specified edge selects one member of each pair in the construction. More generally, for every $1\le h(m)\le m-1$, counting individual sets is parsimoniously $\cp$-complete when the largest and smallest degrees differ by one. We give an application to counting calibration samples that cause a screening procedure to miss a protected item.
+  We count half-size vertex sets meeting every edge of a uniform hypergraph in at most half its vertices. In regular hypergraphs every feasible set bisects every edge. For four-element edges, degree two guarantees feasibility although counting is $\cp$-complete under counting reductions. At degree three, feasibility is $\np$-complete and counting complementary pairs is parsimoniously $\cp$-complete even for connected linear hypergraphs. One additional edge preserves linearity and gives parsimonious hardness for individual sets. We prove a sharp size bound for the equality gadget used in this reduction. For edges of size $2h$ on $2m$ vertices we also give a construction at degree $3h$ for every efficiently prescribed interior value $2\le h\le m-2$. The two graph endpoints admit polynomial-time counting under regularity. Finally, we characterize failures in a calibrated ranking procedure and give an exact algorithm for a fixed number of rules.
 ---
 
 # Introduction
 
-Suppose we must select half of a population while taking at most half of each of several overlapping groups. If everyone belongs to the same positive number of groups, summing the quotas leaves no slack. Every group must split exactly in half. Does this extra structure make the number of possible selections easier to compute?
+Suppose we must select half of a population while taking at most half of each of several overlapping groups. If everyone belongs to the same positive number of groups, the total number of available places equals the total number of memberships of the selected people. Every group must split exactly in half. How hard is it to find such a selection, and how hard is it to count them?
 
-For groups of size two, the answer is yes. Each edge must have one endpoint on either side, so a choice of orientation in every bipartite component determines the selection. For groups of size four, the situation already changes. We construct instances in which each vertex belongs to six groups and counting the resulting bisections up to reversal encodes the number of satisfying assignments of a Boolean formula.
+For groups of four, the answers diverge. When each person belongs to two groups, an Euler tour gives a selection, yet counting the selections is already hard. A third membership suffices to make even the existence question hard. This remains true when no two groups have more than one member in common. We prove the counting statement by representing each Boolean assignment with a pair of complementary selections. A single additional group chooses one of the two orientations.
 
-The effect of reversing a selection matters for counting. On regular instances every solution has a distinct complementary solution. A reduction preserving individual counts therefore cannot encode a formula with a unique satisfying assignment. We give a regular construction with exactly two solutions per assignment and show how one further edge removes this ambiguity.
+Two different constructions explain the scope of this phenomenon. The first minimizes the regular degree needed for decision hardness at edge size four. Its central step is to make many copies of a Boolean variable agree, with a unique way to complete each consistent choice. The second permits the edge size to depend on the number of vertices. It balances incidences across all vertices while keeping the number of edges fixed at three times the size of the selection.
+
+The motivating application is retrospective screening. Given ranked panels of compounds, one can ask how many choices of calibration panels lead to the loss of a protected compound. We translate this question into intersection constraints and identify a tractable regime when the number of ranking rules is fixed.
 
 # Framework and main results
 
-Let $H=(V,\calE)$ be a simple hypergraph with $|V|=2m$ and $|B|=2h$ for every $B\in\calE$, where $1\le h<m$. Write
+Let $H=(V,\calE)$ be a simple hypergraph on $2m$ vertices with all edges of size $2h$, where $1\le h<m$. We study
 \[
- \calF(H)=\{C\subseteq V: |C|=m,\ |C\cap B|\le h\text{ for every } B\in\calE\}.
+ \calF(H)=\{C\subseteq V: |C|=m,\ |C\cap B|\le h\text{ for every }B\in\calE\}.
 \]
-We use the term $h$-*independent* for the edge-intersection condition, following the convention of Caro, Lauri and Zarb \cite{caro}. The degree of a vertex is the number of edges containing it. The *degree spread* is the maximum degree minus the minimum degree.
+We call the intersection condition $h$-*independence* following Caro, Lauri and Zarb \cite{caro}. All vertices and edges are explicitly listed. Edges are sets and no edge occurs twice. The degree of a vertex is its number of incident edges. The *degree spread* is the maximum degree minus the minimum. A hypergraph is *linear* if two distinct edges meet in at most one vertex. Connectivity refers to the bipartite incidence graph.
 
-The input lists the vertices and edges explicitly. A schedule $h=h(m)$ is fixed in advance and computable in time polynomial in $m$. Each restriction on the schedule below need only hold for all sufficiently large $m$. This permits a constant edge size as well as one growing with the universe. A parsimonious reduction preserves the exact number of witnesses. We use $\cp$ in the sense of counting polynomial-time verifiable witnesses \cite{valiant}.
+We count labelled selections. On regular instances we also count unordered pairs $\{C,V\mathbin{\backslash}C\}$, identifying only global complementation. A parsimonious reduction preserves witness counts exactly. A one-query counting reduction allows polynomial-time postprocessing of a single oracle answer. All reductions produce valid instances of the stated class. We use $\cp$ for counts of polynomial-time verifiable witnesses \cite{valiant}.
 
-\begin{theorem}[Regular instances]\label{thm:reg}
-For regular hypergraphs the following statements hold.
+\begin{theorem}[Four-element edges]\label{thm:cubic}
+On regular 4-uniform hypergraphs the following statements hold.
 \begin{enumerate}
-\item At either endpoint $h=1$ or $h=m-1$, both feasibility and the count $|\calF(H)|$ are computable in polynomial time.
-\item For $2\le h(m)\le m-2$, feasibility is $\np$-complete even on $3h$-regular hypergraphs with $3m$ edges. Counting unordered complementary pairs in $\calF(H)$ is $\cp$-complete under parsimonious reductions. Counting individual members is $\cp$-complete under polynomial-time counting reductions requiring one oracle call and division by two.
+\item At degrees zero and one, feasibility and counting are polynomial-time solvable.
+\item At degree two, every instance is feasible. Counting individual solutions or complementary pairs is $\cp$-complete under counting reductions, even for linear instances.
+\item At degree three, even on connected linear instances, feasibility is $\np$-complete and counting complementary pairs is parsimoniously $\cp$-complete. Counting individual solutions is $\cp$-complete under a one-query reduction with division by two.
+\item Adding one designated edge to such a degree-three core suffices for parsimonious $\cp$-completeness of individual counting and $\np$-completeness of feasibility. The resulting instances are connected and linear. Exactly four vertices have degree four and all others have degree three.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Degree spread one]\label{thm:near}
-For every schedule $1\le h(m)\le m-1$, feasibility is $\np$-complete and counting individual members of $\calF(H)$ is parsimoniously $\cp$-complete on hypergraphs of degree spread one with at most $3m+1$ edges. For interior values the degrees are $3h$ and $3h+1$, and deleting one specified edge leaves a regular hypergraph. For $h=1$ the degrees are two and three. For $h=m-1$ the edges are complements of edges of such a graph.
+For growing edge sizes, a *schedule* $h=h(m)$ is fixed in advance and computable in time polynomial in $m$. The range restrictions on a schedule need only hold for all sufficiently large $m$.
+
+\begin{theorem}[Regular instances]\label{thm:reg}
+At either endpoint $h=1$ or $h=m-1$, feasibility and individual counting are polynomial-time solvable for regular hypergraphs. For every interior schedule $2\le h(m)\le m-2$, feasibility is $\np$-complete even at degree $3h$ with exactly $3m$ edges. Counting complementary pairs on this restricted class is parsimoniously $\cp$-complete. Counting individual solutions is $\cp$-complete under a one-query reduction with division by two.
 \end{theorem}
 
-Theorem \ref{thm:near} includes schedules alternating between endpoint and interior values. We fix the output size before evaluating $h(m)$. The regular hardness assertion of Theorem \ref{thm:reg} requires an eventually interior schedule.
+\begin{theorem}[Degree spread one]\label{thm:near}
+For every schedule $1\le h(m)\le m-1$, feasibility is $\np$-complete and counting individual solutions is parsimoniously $\cp$-complete on hypergraphs of degree spread one with at most $3m+1$ edges. For interior values the degrees are $3h$ and $3h+1$, and deleting one designated edge leaves a regular hypergraph. At $h=1$ the degrees are two and three. At $h=m-1$ the edges are complements of edges of such a graph.
+\end{theorem}
+
+Theorem \ref{thm:near} permits schedules alternating between interior and endpoint values. The regular hardness claim in Theorem \ref{thm:reg} requires an eventually interior schedule. At $h=2$, Theorem \ref{thm:cubic} uses $3m/2$ core edges, while the construction of Theorem \ref{thm:reg} has $3m$.
 
 ## Relation to earlier work
 
-Exact bisection belongs to the theory of set splitting and discrepancy. Bernstein et al. \cite{split} study splitting at prescribed proportions. For even edge sizes, a zero-discrepancy coloring bisects each edge. In our positive regular instances such a coloring automatically has equally many vertices of each color, by counting incidences. Without regularity, a one-sided bound can allow more solutions. In a triangle with one isolated vertex, the isolated vertex and any one triangle vertex form a feasible half-set, although no coloring bisects all three edges.
+For even edge sizes, exact bisection is a zero-discrepancy coloring, a special case of the splitting problems studied by Bernstein et al. \cite{split}. On a nonregular instance, the cap may admit solutions even when bisection is impossible. In a triangle with one isolated vertex, the isolated vertex and any one triangle vertex form a feasible half-set, although no coloring bisects the triangle's three edges.
 
-At the graph endpoint, Dyer et al. \cite[Appendix A]{dyer} reduce counting satisfying assignments to counting independent sets of a specified limiting size in cubic graphs. Their reduction is nearly parsimonious: it multiplies every count by a known factor independent of the assignment. Padding by disjoint copies of $K_{2,3}$ would move their target to half the vertices while keeping degrees two and three. We use exact-one clauses and conflict edges to make the correspondence bijective, while fixing the target size at half the vertex count. On the Boolean side, Eggermont \cite[Theorem 4.4.5]{egg} reduces exact-one constraints to symmetric exact-two constraints. We use a shared Boolean reference for this conversion. The additional task is to realize every occurrence by distinct vertices while enforcing equal incidence at the prescribed edge size.
+Barish and Shibuya \cite{barish} prove hardness for counting 2-factors in 4-regular bipartite graphs. The degree-two counting statement follows by taking vertex stars. For degree three, Scheffler \cite[Theorem 21]{scheffler} proves decision hardness for planar monotone 2-in-4 SAT with three appearances per variable. His formulation permits repeated variables within a clause, and the proof uses an auxiliary variable twice in a clause. Replacing two occurrences by a single member of a set changes the constraint. Our construction uses four distinct vertices per edge and at most one common vertex between edges. Its unique extensions control the count. We make no planarity claim.
 
-There is also a Hamming-distance formulation related to counting center strings \cite{boucher}. If $C$ has size $m$, then
+Eggermont \cite[Theorem 4.4.5]{egg} converts exact-one constraints into symmetric exact-two constraints. We use a shared reference bit in two different incidence constructions. The worst-case counts studied here also differ from the satisfiability thresholds for random regular occupation problems studied by Panagiotou and Pasch \cite{occupation}.
+
+At the graph endpoint, the cubic construction of Dyer et al. \cite[Appendix A]{dyer} multiplies the number of satisfying assignments by $2^{r_2}3^{r_3}$, where $r_j$ counts clauses with $j$ true literals in their prepared formula. These numbers are independent of the satisfying assignment. For $r$ clauses their graph has $6r$ vertices and independent-set upper bound $5r/2$. Adding $r$ disjoint copies of $K_{2,3}$ gives $11r$ vertices with target $5r/2+3r=11r/2$. Each copy has a unique independent set of size three. This already gives half-size hardness with a known factor. Our conflict edges enforce exact-one satisfaction and remove the multiplicity.
+
+There is also a fixed-weight version of the center-string problem \cite{boucher}. For $|C|=m$, the Hamming distance from the indicator of its complement to the indicator of an edge is
 \[
- d_{\rm H}(\one_{V\mathbin{\backslash} C},\one_B)=m-2h+2|C\cap B|.
+ d_{\rm H}(\one_{V\mathbin{\backslash}C},\one_B)=m-2h+2|C\cap B|.
 \]
-Thus the centers have weight $m$, all input strings have weight $2h$, and the radius is $m$. In the regular construction the incidence matrix also has constant column sum. The proofs below maintain these restrictions simultaneously.
+A cap of $h$ is therefore equivalent to a radius of $m$. The center has weight $m$, every input string has weight $2h$, and regularity fixes the column sums of the input matrix.
 
 # Symmetry and the source problem
 
@@ -86,11 +100,23 @@ At degree $d$ we have $2md=2h|\calE|$. For any feasible $C$,
 \[
  \sum_{B\in\calE}|C\cap B|=md=h|\calE|.
 \]
-Each summand is at most $h$, forcing equality throughout. For the second assertion, use
+Conversely, at positive degree, any set bisecting every edge has size $m$ by the same incidence count. For a feasible half-set each summand above is at most $h$, forcing equality throughout. For the second assertion, use
 $|(V\mathbin{\backslash} C)\cap(V\mathbin{\backslash} B)|=m-2h+|C\cap B|$.
 \end{proof}
 
 At $h=1$, a nonempty regular graph admits a feasible set precisely when it is bipartite. Each component has shores of equal size since their degree sums agree and the degree is positive. With $b$ components the count is $2^b$ in the bipartite case and zero otherwise. For the empty family it is $\binom{2m}{m}$. Complementing the edges preserves regularity, so Lemma \ref{lem:balance} also resolves $h=m-1$.
+
+\begin{proposition}
+At $h=1$ or $h=m-1$, if deleting $r$ specified edges leaves a regular core, the count can be computed in $2^r$ times a polynomial in the input size. For fixed $r$ it is polynomial even if the edges are unspecified.
+\end{proposition}
+
+\begin{proof}
+By Lemma \ref{lem:balance} we may work with graphs. Apply inclusion-exclusion to the events that both endpoints of an added edge are selected. For a subset $J$ of added edges let $U$ be the union of their endpoints. The corresponding term, before its sign $(-1)^{|J|}$, counts core solutions containing $U$.
+
+For an edgeless core this term is $\binom{2m-|U|}{m}$, taken as zero if $|U|>m$. A nonbipartite core has no solutions. Otherwise, for a core of positive degree, every component must contribute one entire shore. If $U$ touches both shores of any component the term is zero. If it touches $a$ of the $b$ components without conflict, exactly $2^{b-a}$ choices remain. This evaluates each term in polynomial time. For fixed $r$ we can try all candidate deletion sets until we find a regular core and use that one decomposition.
+\end{proof}
+
+## A count-preserving source problem
 
 Membership in $\np$ and $\cp$ follows by testing a membership vector. To count pairs on regular inputs require the vector to contain a fixed vertex. Exactly one of the two complementary sets contains it.
 
@@ -99,20 +125,139 @@ Counting assignments satisfying a list of signed triples, each requiring exactly
 \end{lemma}
 
 \begin{proof}
-Simulate a polynomial-time verifier on fixed-length witness bits by a polynomial-size Boolean circuit. Use AND gates and signed wires. Write $E(u,v,w)$ for $u+v+w=1$ on bits. To implement $z=x\wedge y$, impose
+Fix an input to a polynomial-time verifier. Unroll its bounded computation in polynomial time as a Boolean circuit whose free inputs are its fixed-length witness bits. Use AND gates and signed wires. Write $E(u,v,w)$ for $u+v+w=1$ on bits. To implement $z=x\wedge y$, impose
 \[
  E(\neg x,z,a),\qquad E(\neg y,z,b),\qquad E(a,b,t)
 \]
-with fresh $a,b,t$. The first two give $a=x-z$ and $b=y-z$. The third requires $a+b\le1$. These conditions force $z=x\wedge y$ and determine all auxiliary bits uniquely. Require the output literal $u$ to be true with $E(\neg u,\neg u,u)$. Constants can be forced in the same fashion. For any unused witness bit $x$ add $E(x,\neg x,f)$ with a fresh $f$, forcing only $f=0$. Hence accepting witnesses and satisfying assignments correspond bijectively. Testing an assignment is polynomial.
+with fresh $a,b,t$. The first two give $a=x-z$ and $b=y-z$. The third requires $a+b\le1$. If either input is zero, nonnegativity forces $z=0$. When both inputs are one, $z=0$ would give $a+b=2$. Thus $z=x\wedge y$ and the unique completion has $t=1-a-b$. Applying this argument gate by gate preserves each witness exactly once. Require the output literal $u$ to be true with $E(\neg u,\neg u,u)$. Constants can be forced in the same fashion. For any unused witness bit $x$ add $E(x,\neg x,f)$ with a fresh $f$, forcing only $f=0$. Hence accepting witnesses and satisfying assignments correspond bijectively. Testing an assignment is polynomial.
 \end{proof}
 
-Let $c\ge1$ be the number of triples. Repeating a triple changes no assignment and can pad beyond any fixed exceptional sizes. In both constructions we set
-\[
-                         m=16c
-\]
-before computing $h$. This common size is essential when the schedule varies.
+# Four-element edges and the degree threshold
 
-# The regular construction
+## Degrees zero, one and two
+
+An edgeless instance has $\binom{2m}{m}$ solutions. At degree one the edges partition the vertices, so there are $6^{|\calE|}$ ways to take two from each edge.
+
+At degree two form a multigraph with one node for each hyperedge. Each original vertex gives an edge joining the two nodes corresponding to its incidences. This graph is loopless and 4-regular. Every component has an even number of edges, twice its number of nodes. Select alternate edges around an Euler circuit of each component. Each visit pairs a selected and an unselected edge, including at the starting node. This yields a spanning subgraph of degree two, called a *2-factor*.
+
+Conversely every feasible selection is a 2-factor by Lemma \ref{lem:balance}. For hardness, start with a simple 4-regular bipartite graph and form the hypergraph of its vertex stars, with graph edges as vertices. Distinct stars share at most one edge, so the hypergraph is simple and linear. A 2-factor selects exactly half the graph edges. The translation thus preserves individual counts, and Barish and Shibuya's counting reduction \cite{barish} applies. A pair-count oracle recovers the same answer by multiplication by two. Every valid degree-two instance has a solution, so it cannot represent zero witnesses parsimoniously.
+
+For completeness, parallel edges in the source can also be eliminated. Replace each link $uv$ by a fresh $K_{4,4}$ missing one edge $ab$, joining $u$ to $a$ and $b$ to $v$ with the bipartition respected. The two external links have equal selection bits by summing degrees on each shore. The two states have the same positive number of completions by complementation in the four incidences at each new vertex. Positivity follows by taking two disjoint perfect matchings avoiding $ab$. Thus each replacement contributes a fixed computable factor, and the resulting graph is simple.
+
+## Enforcing equality with a unique extension
+
+At degree three we replace each occurrence of a logical symbol by a separate vertex. We need to enforce agreement among the copies without introducing a choice of auxiliary values. The next lemma concerns exact bisections of its rows. We will apply it inside a regular core where all the caps are tight.
+
+\begin{lemma}[Three-terminal equality]\label{lem:gadget}
+There is a linear family of twelve four-sets on three terminals $p,q,r$ of degree one and fifteen private vertices of degree three. No row contains two terminals. A terminal assignment extends to an exact bisection of every row if and only if its bits agree, and then the extension is unique.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\caption{Equality constraints. Each row contains the four vertices shown. The last two columns mark the two parity sums used in the proof.}
+\label{tab:gadget}
+\begin{tabular}{rcccccc}
+\toprule
+Row & \multicolumn{2}{c}{First pair} & \multicolumn{2}{c}{Second pair} & Sum I & Sum II\\
+\midrule
+1 & $a_2$ & $a_4$ & $p$ & $b_1$ & $\bullet$ & \\
+2 & $a_1$ & $a_6$ & $b_3$ & $b_4$ & & $\bullet$\\
+3 & $a_1$ & $a_7$ & $b_2$ & $b_7$ & $\bullet$ & \\
+4 & $a_2$ & $a_3$ & $b_4$ & $b_5$ & & \\
+5 & $a_2$ & $a_6$ & $b_2$ & $b_6$ & $\bullet$ & \\
+6 & $a_3$ & $a_6$ & $b_1$ & $b_7$ & $\bullet$ & $\bullet$\\
+7 & $a_0$ & $a_1$ & $b_5$ & $b_6$ & $\bullet$ & $\bullet$\\
+8 & $a_0$ & $a_5$ & $q$ & $b_2$ & $\bullet$ & \\
+9 & $a_3$ & $a_7$ & $r$ & $b_3$ & $\bullet$ & $\bullet$\\
+10 & $a_5$ & $a_7$ & $b_1$ & $b_6$ & & $\bullet$\\
+11 & $a_0$ & $a_4$ & $b_4$ & $b_7$ & & $\bullet$\\
+12 & $a_4$ & $a_5$ & $b_3$ & $b_5$ & $\bullet$ & $\bullet$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Use Table \ref{tab:gadget}, with private vertices $a_0,\ldots,a_7,b_1,\ldots,b_7$. Reading down the columns verifies the degrees. The six unordered pairs in each row give 72 distinct pairs, proving linearity.
+
+Identify each vertex with its selection bit. The sum of all twelve equations is
+\[
+ p+q+r+3\left(\sum_{i=0}^7 a_i+\sum_{j=1}^7 b_j\right)=24.
+\]
+Thus $p+q+r$ is zero or three. By complementation it suffices to handle $p=q=r=0$. Add the marked rows in each of the last two columns modulo two. All bits of even multiplicity disappear, leaving
+\[
+ p+q+r+b_2\equiv0,\qquad r+b_3\equiv0\pmod 2.
+\]
+Hence $b_2=b_3=0$. Rows 8 and 9 force $a_0=a_5=a_3=a_7=1$. Row 10 gives $b_1=b_6=0$. Rows 3 and 6 yield $a_1=a_6=1-b_7$. Row 2 now gives $2a_1+b_4=2$, so $a_1=a_6=1$ and $b_4=b_7=0$. Row 7 forces $b_5=0$. Row 1 forces $a_2=a_4=1$. The assignment with all $a_i=1$ and all $b_j=0$ indeed bisects every row.
+\end{proof}
+
+## Why fifteen private vertices are necessary
+
+\begin{proposition}\label{prop:min}
+In any linear family of four-sets with three degree-one terminals and all private degrees three, enforcing equality with unique extensions under exact bisection requires at least fifteen private vertices and twelve rows.
+\end{proposition}
+
+\begin{proof}
+Let $t$ be the number of private vertices and $s$ the number of rows. Counting incidences gives $3t+3=4s$. Below fifteen the only possible $(t,s)$ are $(3,3),(7,6),(11,9)$. Each private vertex lies in three pairs of rows and no pair may occur twice, so $3t\le\binom{s}{2}$. This excludes the first two possibilities.
+
+For $(11,9)$ regard the row indices as nine points. Each private vertex gives a triple of points. The eleven triples cover 33 of the 36 pairs exactly once. Each point has even degree in the graph of uncovered pairs, since each incident triple accounts for two pairs. The three uncovered edges must therefore form a triangle. Add that triangle as a twelfth triple. Every pair now lies in exactly one triple, giving a Steiner triple system on nine points.
+
+Each point lies in four triples. Fix a triple $T$. Nine other triples meet it, leaving two disjoint from it. For each point outside $T$, three of its four incident triples join it to the three points of $T$ separately. Thus exactly one of the two disjoint triples contains it. These two triples together with $T$ partition the nine points. Each triple belongs to exactly one such partition, so the twelve triples form four parallel classes of three triples each.
+
+Three entire classes avoid the added triple. Choose any two of those classes and select the private vertices represented by their triples. Each point then occurs twice, so every row is bisected with all terminals zero. The three choices give distinct extensions, a contradiction.
+\end{proof}
+
+The bound concerns this interface of three degree-one terminals, cubic private vertices and linear exact-two constraints. It does not bound the size of an arbitrary reduction. The last case also illustrates why existence alone is insufficient. In the affine plane over the field of three elements, remove one of the twelve lines. Use the remaining lines as private vertices and place a terminal on each of the three deficient point rows. Summing the row equations forces agreement. The parallel classes above supply multiple extensions, which would multiply the count.
+
+## A direct degree-three reduction
+
+Take a list of $c\ge1$ signed exact-one triples on $v$ occurring variables from Lemma \ref{lem:source}. Give each variable two symbols $X_i,Y_i$ and introduce a common reference bit $R$. At first we use lists of occurrences, allowing repetitions. The logical row $(X_i,X_i,Y_i,Y_i)$ must have sum two, giving $Y_i=1-X_i$.
+
+For each triple make a row consisting of the **opposites** of its three literals and $R$. The opposite of $x_i$ is $Y_i$ and that of $\neg x_i$ is $X_i$. If $u$ original literals are true, the row equation is
+\[
+                 3-u+R=2,\qquad u=1+R.
+\]
+For example, $(x_1,\neg x_2,x_3)$ gives $(Y_1,X_2,Y_3,R)$. At $R=0$ this requires exactly one true literal. At $R=1$ every solution is the global complement of one at $R=0$.
+
+**Replacing occurrences.** Replicate each logical row six times and give every position of every replica a fresh vertex. The replicated rows are now disjoint four-sets even when the same symbol occurred twice in a row. For a symbol appearing $d$ times before replication, label the edges of a connected cubic graph on $4d$ nodes with its $6d$ occurrence vertices, bijectively. A cycle with the matching of opposite nodes suffices. At every node install a fresh copy of Lemma \ref{lem:gadget} with the three incident labels as terminals.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,thick]
+\foreach \j/\x/\y in {1/0/0,2/3.8/0,3/1.9/3.3,4/1.9/1.1}{
+  \coordinate (v\j) at (\x,\y);
+}
+\foreach \u/\v/\lab/\pos in {1/2/1/below,2/3/2/right,3/1/3/left,1/4/4/above,2/4/5/above,3/4/6/right}{
+  \draw[ink] (v\u)--(v\v) node[midway,fill=white,inner sep=1.5pt,text=tealish] {$z_{\lab}$};
+}
+\foreach \j in {1,2,3,4}{
+  \node[draw=ink,fill=ink!5,circle,inner sep=3pt] at (v\j) {$G_{\j}$};
+}
+\node[align=left,text width=6.4cm,anchor=west] at (4.5,1.55) {Occurrence $z_4$ belongs to one replicated row. It is also a terminal of $G_1$ and $G_4$, contributing one incidence in each. Its total degree is three.};
+\end{tikzpicture}
+\caption{The auxiliary graph for a symbol appearing once before replication. Each node represents a separate copy of the twelve rows in Table \ref{tab:gadget}. Each edge label represents a single hypergraph vertex shared by two copies.}
+\label{fig:connector}
+\end{figure}
+
+**Degrees and intersections.** Each occurrence vertex belongs to its replicated row and appears once at each of two nodes, as in Figure \ref{fig:connector}. Private vertices have degree three. Rows within a copy meet in at most one vertex. Different copies have disjoint private vertices, and each local row contains at most one occurrence vertex. This proves linearity, including intersections with the replicated rows.
+
+There are $24(v+c)$ occurrence vertices. Each is used at two nodes, with three terminals per node, giving $16(v+c)$ copies of the lemma. Consequently the numbers of vertices and edges are
+\[
+ N=(24+15\cdot16)(v+c)=264(v+c),\qquad
+ |\calE|=(6+12\cdot16)(v+c)=198(v+c).
+\]
+
+The incidence graph of a local copy is connected. Flipping a component without terminals would contradict uniqueness. Flipping a component containing a proper nonempty subset of the terminals would contradict agreement. The auxiliary graph therefore connects all occurrences of each symbol. The common reference links all clauses, every variable occurs, and the rows for $X_i,Y_i$ link the two symbols of each variable. This proves connectivity of the whole instance.
+
+**Witness counts.** Lemma \ref{lem:balance} forces every row of the regular core to be bisected. Conversely, summing exact row equations gives $3|C|=2|\calE|=3N/2$, so exact solutions have the required size. Agreement at each node forces a single bit per symbol. Every consistent logical assignment determines all private bits uniquely, and complementation commutes with this extension. Thus each satisfying assignment of the source gives exactly one complementary pair. These constructions take polynomial time.
+
+**One additional edge.** Take any four of the $6c$ occurrences of $R$. No old row contains two such vertices. This new edge preserves linearity and raises exactly four degrees to four. Its intersection with a core solution has size $4R$, so the cap of two keeps precisely $R=0$. The equality argument applies to the unchanged regular core only. Requiring the new edge itself to be bisected would destroy every solution. This proves Theorem \ref{thm:cubic}.
+
+
+# Regular constructions for prescribed edge sizes
+
+The remaining proofs of Theorems \ref{thm:reg} and \ref{thm:near} use a common output size. Given $c\ge1$ signed triples, set $m=16c$ before evaluating $h(m)$. A fixed schedule has only a fixed finite exceptional range. Repeating an existing triple as needed takes us past that range without changing the variable set or assignment count. We can now choose the appropriate construction even for a schedule alternating between endpoints and interior values.
+
+At an interior value we build a regular core, then add a row if an individual count is required. Unlike the preceding construction we have to fill rows to a prescribed size. The first block forces one choice from each pair, so adding a whole pair to a later row contributes a known amount. The other two blocks enforce agreement and the logical constraints.
 
 For the moment take $k=\min(h,m-h)$ with $2\le k\le m/2$. We build three blocks of $m$ edges each. Every block is $2k$-uniform and $k$-regular on the same $2m$ vertices.
 
@@ -146,13 +291,16 @@ For $m$ divisible by $16$ and $2\le k\le m/2$, a nonsingular $m\times m$ zero-on
 \end{lemma}
 
 \begin{proof}
-On a block of length $n>k$ use all cyclic shifts of the offsets $\{0,1,\ldots,k-2,k\}$. Take a single block of length $m$ unless $k\equiv2\pmod4$. In that case take two diagonal blocks of lengths $m/2-1$ and $m/2+1$. Both lengths are odd and exceed $k$, since $m/2$ is divisible by eight.
+On a block of length $n>k$ use all cyclic shifts of the offsets $\{0,1,\ldots,k-2,k\}$. Take a single block of length $m$ unless $k\equiv2\pmod4$. In that case take two diagonal blocks of lengths $m/2-1$ and $m/2+1$. Both lengths are odd. Since $m/2$ is divisible by eight, in this case $k\le m/2-2$, so both exceed $k$.
 
 For a block of length $n$ the Fourier eigenvalues are the evaluations of
 \[
                  f(z)=1+z+\cdots+z^{k-2}+z^k
 \]
-at the $n$th roots of unity. Here the initial sum is just $1$ when $k=2$. Since $f(1)=k$, suppose $z\ne1$ and $f(z)=0$. Then $|1-z^{k-1}|=|1-z|$. Two points on the unit circle equidistant from $1$ are equal or complex conjugates, so $z^{k-1}$ equals $z^{-1}$ or $z$.
+at the $n$th roots of unity. At $k=2$ the polynomial is $1+z^2$, whose roots have order four and therefore do not occur on odd blocks. For $k>2$ use
+\[
+             (1-z)f(z)=1-z^{k-1}+z^k(1-z).
+\] Since $f(1)=k$, suppose $z\ne1$ and $f(z)=0$. Then $|1-z^{k-1}|=|1-z|$. Two points on the unit circle equidistant from $1$ are equal or complex conjugates, so $z^{k-1}$ equals $z^{-1}$ or $z$.
 
 If $z^k=1$, the polynomial evaluates to $1-z^{-1}\ne0$. If $z^{k-2}=1$, it evaluates to $1+z^2$. Vanishing would require order four and $k\equiv2\pmod4$. The odd block lengths exclude order four in precisely this case.
 \end{proof}
@@ -161,14 +309,14 @@ For each row of the matrix $M$ in Lemma \ref{lem:matrix}, put the indicated whol
 
 ## Distributing whole pairs
 
-We next need to increase the size of an edge without favoring any of the pairs. The following elementary matching argument gives the required incidence counts.
+We fill rows without changing the relative degrees of the pairs.
 
 \begin{lemma}\label{lem:fill}
 Suppose $m$ lists each name $s$ distinct pairs and every pair occurs on exactly $s$ lists. For any $0\le r\le m-s$ one can assign to each list $r$ further distinct pairs absent from it, using each pair exactly $r$ times in total.
 \end{lemma}
 
 \begin{proof}
-Join each list to each absent pair in a bipartite graph. Both sides have size $m$ and every degree is $m-s$. If this degree is positive, counting edges from any subset of lists gives Hall's condition \cite{hall}. Removing a perfect matching reduces every degree by one. Repeat $r$ times, using a polynomial-time augmenting-path algorithm at each step. No list receives a pair twice.
+Join each list to each absent pair in a bipartite graph. Both sides have size $m$ and every degree is $m-s$. If this degree is positive, counting edges from any subset of lists gives Hall's condition \cite{hall}. Removing a perfect matching reduces every degree by one. Repeat $r$ times, using a polynomial-time augmenting-path algorithm at each step. No list receives a pair twice. Each assigned whole pair raises the degree of both its vertices by one, regardless of which vertex is selected.
 \end{proof}
 
 ## Block B. Agreement among copies
@@ -239,7 +387,7 @@ Thus $b=2$, or equivalently $u=1+R$. When $R=0$ this is the required exact-one c
 
 The three blocks have respectively zero, two and four pairs contributing single vertices to each edge, so edges cannot coincide across blocks. Within Block A, nonsingularity precludes duplicate rows. Within Block B no unordered adjacent pair repeats. Within Block C the four named pairs determine the triple, $t$ and $s$. Thus the hypergraph is simple. Table \ref{tab:blocks} gives degree $3k$ and the total number of edges is $3m$.
 
-For $h>m/2$, replace each edge by its complement. The new edge size is $2h$ and the new degree is $3m-3k=3h$. The feasible sets themselves are unchanged. Indeed, in the regular core a feasible set intersects each original edge in exactly $k$ vertices, hence its complementary edge in exactly $m-k=h$. The reverse follows in the same way.
+For $h>m/2$, before adding any extra edge, replace each edge by its complement. The new edge size is $2h$ and the new degree is $3m-3k=3h$. The feasible sets themselves are unchanged. Indeed, in the regular core a feasible set intersects each original edge in exactly $k$ vertices, hence its complementary edge in exactly $m-k=h$. The reverse follows in the same way. Here we complement only the edges. Without the tightness supplied by regularity this operation would turn an upper bound into a lower bound. Lemma \ref{lem:balance} complements both the set and the edges when applied to a general instance.
 
 In either orientation, every satisfying assignment has exactly one encoding with $R=0$. The encodings with $R=1$ are precisely their complements. The construction has polynomial size and depends on the source instance alone. This proves the remaining assertions of Theorem \ref{thm:reg}. In particular the full count cannot give a parsimonious reduction from a problem admitting exactly one witness.
 
@@ -257,11 +405,13 @@ The bound is met exactly when $R=0$. The previous edge set remains intact, so no
 
 Exactly $2h$ vertices now have degree $3h+1$ and the others have degree $3h$. The extra edge can be supplied as part of the input. This proves the interior assertion of Theorem \ref{thm:near}.
 
+\clearpage
+
 # Degree spread one at the graph endpoints
 
-We give a different encoding for $h=1$. It uses the same value $m=16c$. For each of the three positions of each triple, allocate four pairs of vertices. For each variable, order its occurrences arbitrarily, but keep the four pairs of each occurrence consecutive in the order of copies 1, 2, 3, 4. Join its pairs in an even cycle using the pair edges $T_iF_i$ and the edges $T_iF_j$ for consecutive pairs $i,j$ in this cyclic order. Every cycle edge between different occurrences thus joins copy 4 to copy 1. The two maximum independent sets of this cycle are its two shores, representing the two values of the variable.
+For $h=1$ keep $m=16c$. Allocate four vertex pairs per literal occurrence. For each variable order its occurrences arbitrarily, keeping the four copies of each occurrence consecutive in the order $1,2,3,4$. Join its pairs in an even cycle using the pair edges $T_iF_i$ and the edges $T_iF_j$ for consecutive pairs $i,j$ in cyclic order. An independent set attaining half the cycle length must alternate, since each selected vertex needs a following gap. The two maximum independent sets of this cycle are its two shores, representing the two values of the variable.
 
-Each triple accounts for 24 vertices in the variable cycles. Add a triangle with vertices $a_0,a_1,a_2$ and a separate copy of the complete bipartite graph $K_{2,3}$ per triple. The total is $32c=2m$. For position $i$ and copy $j\in\{1,2,3,4\}$ let $S_{ij}$ and $U_{ij}$ denote the vertices satisfying and falsifying its signed literal. Add the following six edges per triple, with position indices taken modulo three. A conflict edge $S_{i2}S_{i+1,3}$ joins copies 2 and 3 of different occurrences, so it is not a cycle edge, even when the two literals concern the same variable.
+To the 24 cycle vertices per triple add a triangle $a_0,a_1,a_2$ and a separate complete bipartite graph $K_{2,3}$, giving $32c=2m$ vertices. For position $i$ and copy $j\in\{1,2,3,4\}$ let $S_{ij}$ and $U_{ij}$ denote the vertices satisfying and falsifying its signed literal. Add the following six edges per triple, with position indices taken modulo three.
 \[
                a_iU_{i1},\qquad S_{i2}S_{i+1,3}
                \qquad (i=0,1,2).
@@ -291,17 +441,18 @@ Each triple accounts for 24 vertices in the variable cycles. Add a triangle with
 \foreach \z in {1.35,.025,-1.3}{\fill[tealish] (8.05,\z) circle(3pt);}
 \node at (7.15,-1.86) {$K_{2,3}$};
 \end{tikzpicture}
-\caption{Graph construction for one triple. The triangle tests whether some literal is true. The three lower edges forbid pairs of true literals. The labeled $U$ and $S$ vertices belong to variable cycles, omitted here. The separate $K_{2,3}$ has a unique independent set of size three.}
+\caption{Graph construction for one triple. The triangle tests whether some literal is true. The three lower edges forbid pairs of true literals. The labeled $U$ and $S$ vertices belong to variable cycles, omitted here. }
 \label{fig:endpoint}
 \end{figure}
 
+Even for repeated variables, cycle edges between occurrences join copy 4 to copy 1. Each conflict edge $S_{i2}S_{i+1,3}$ joins copies 2 and 3 of different occurrences, so it is new. These three conflict edges have disjoint endpoints and test the three unordered pairs of positions.
+
 Before adding the six edges, the variable cycles contribute at most $12c$ vertices to an independent set, the triangles at most $c$, and the bipartite components at most $3c$. An independent set of size $16c$ must attain every bound. Thus the variable choices specify an assignment. A triangle vertex is available exactly when its literal is true, so at least one literal per triple must be true. The three edges between satisfying vertices forbid all three pairs of true literals. Consequently exactly one triangle vertex is available. The larger shore of each $K_{2,3}$ is also forced. Conversely a satisfying assignment gives a unique independent set of size $m$ by these choices.
 
-Every cycle vertex is incident to at most one extra edge. Each triangle vertex has degree three, and both degrees two and three occur in $K_{2,3}$. The number of edges is
-\[
-            24c+3c+6c+6c=39c<3m.
-\]
-For $h=m-1$ complement both the edges and the chosen set. The degrees become $39c-3$ and $39c-2$. The bijection of Lemma \ref{lem:balance} preserves the count. This completes the proof of Theorem \ref{thm:near}, including schedules that take both endpoint and interior values.
+Every cycle vertex is incident to at most one extra edge. Each triangle vertex has degree three, and both degrees two and three occur in $K_{2,3}$. The cycles, triangles, bipartite graphs and six added edges per triple give $24c+3c+6c+6c=39c<3m$ edges.
+For $h=m-1$ complement both the edges and the chosen set. Each degree $d$ becomes $39c-d$, giving $39c-3$ and $39c-2$. Lemma \ref{lem:balance} preserves the count, completing Theorem \ref{thm:near}.
+
+\clearpage
 
 # An application to screening by calibrated rankings
 
@@ -311,7 +462,7 @@ In panel $i$, order the items so that the rational entry scores $s_{ir}(j)$ are 
 \[
  A_{ir}=\max_{j\in P_i}s_{ir}(j).
 \]
-Choose a test index $i$ and an unordered set $C$ of $m$ other panel indices. Rule $r$ retains items with scores at most the $(h+1)$st largest of the $A_{\ell r}$ for $\ell\in C$, counting ties with multiplicity. Take the union of all retained lists. Write $L$ for the number of choices $(i,C)$ missing at least one protected position. Under uniform sampling of these choices the exact failure fraction is $L/[N\binom{N-1}{m}]$.
+The experimental leaders need not form a prefix of the predicted order. Take $1\le m<N$, $0\le h<m$ and a nonempty family of rules. Choose a test index $i$ and an unordered set $C$ of $m$ other panel indices. Rule $r$ retains items with scores at most the $(h+1)$st largest of the $A_{\ell r}$ for $\ell\in C$, counting ties with multiplicity. Take the union of all retained lists. Write $L$ for the number of choices $(i,C)$ missing at least one protected position. Under uniform sampling of these choices the exact failure fraction is $L/[N\binom{N-1}{m}]$.
 
 Each retained list is a prefix. A failure occurs precisely when every rule misses the last protected position, whose score is $A_{ir}$ for rule $r$. Define
 \[
@@ -323,7 +474,7 @@ The cutoff lies strictly below $A_{ir}$ exactly when at most $h$ calibration sco
  \#\{C\subseteq [N]\mathbin{\backslash}\{i\}: |C|=m,\ 
                  |C\cap B_{ir}|\le h\text{ for every }r\}.
 \]
-The weak inequality defining $B_{ir}$ matters even for binary scores.
+The weak inequality defining $B_{ir}$ matters even for binary scores. With $h=2$ and a protected score of one, two calibration ones leave the third-largest score at zero. A third one raises the cutoff to one and retains the protected item.
 
 \begin{corollary}\label{cor:screen}
 At $h=0$, $L$ is computable in polynomial time. For every schedule in Theorem \ref{thm:near}, computing $L$ is parsimoniously $\cp$-complete even with $2m+1$ panels, six positions, binary scores and at most $3m+1$ rules. Each rule always retains at least five items. Each panel has the same five protected positions.
@@ -339,45 +490,51 @@ When the focal panel is tested its sets $B_{ir}$ are the edges themselves. Every
 
 For example, apply this construction to the single triple $(x,y,z)$ at $h=2$ after adding the reference edge. There are 33 panels and 49 rules. Exactly three calibration subsets fail on the focal test, and none fail on the other 32 tests. The degree claim concerns how many rules give an ordinary panel score one at position six. The focal panel has that score under every rule.
 
-## Limits of the hardness result
+## An exact algorithm for few rules
 
-For a fixed number $q$ of rules, group the other panels by their membership vectors $v\in\{0,1\}^q$ in the sets $B_{ir}$. If class $v$ has size $n_v$, enumerate counts $0\le a_v\le\min(n_v,m)$ with $\sum_v a_v=m$ and $\sum_v a_v v_r\le h$ for each $r$. Each such vector contributes $\prod_v\binom{n_v}{a_v}$. This takes at most $(m+1)^{2^q}$ trials per test index. In particular, for positive regular degree $d$ the number of edges is $md/h$, so bounded degree and $h$ bounded below by a fixed positive fraction of $m$ also give a polynomial algorithm for the hypergraph problem.
-
-For four-element edges, hardness of counting already appears at degree two. Barish and Shibuya \cite{barish} prove that counting 2-factors of 4-regular bipartite graphs is $\cp$-complete. Given such a graph $G$, take its edges as vertices and its vertex stars as four-element edges. Every vertex now has degree two. Regularity makes every admissible half-set meet every star in exactly two vertices, so the admissible half-sets are exactly the 2-factors of $G$. Distinct stars of a simple graph are distinct sets. If parallel edges are allowed, equal stars occur only in a component of two vertices joined by four edges, which contributes six choices and can be removed. Yet every degree-two instance is feasible. Form a multigraph with a node for each edge and a link for each vertex, joining the two edges containing it. It is 4-regular and loopless, so each component has an even number of links. Alternating along an Euler circuit of each component selects exactly two links at every node and half of all links. At degree two, exact counting is therefore hard while feasibility is trivial. We leave degrees three to five to a later version. Our construction gives six. We can, however, determine the effect of a bounded number of extra edges at either graph endpoint.
+The hardness proof allows the number $q$ of rules to grow. For fixed $q$, one approach groups the other panels by their membership vectors in the sets $B_{ir}$. Each of at most $2^q$ classes contributes some number $a$ of its $n$ panels, weighted by $\binom{n}{a}$. Enumerating the class counts takes up to $(m+1)^{2^q}$ trials per test index. Tracking only the totals needed by the rules gives a smaller state space.
 
 \begin{proposition}
-At $h=1$ or $h=m-1$, if deleting $r$ specified edges leaves a regular core, the count can be computed in $2^r$ times a polynomial in the input size. For fixed $r$ it is polynomial even if the edges are unspecified.
+Given the historical scores, the exact failure count can be computed in $O(N^2q(m+1)(h+1)^q)$ arithmetic operations using $O((m+1)(h+1)^q)$ auxiliary count cells for $q\ge1$.
 \end{proposition}
 
 \begin{proof}
-By Lemma \ref{lem:balance} we may work with graphs. Apply inclusion-exclusion to the events that both endpoints of an added edge are selected. For a subset $J$ of added edges let $U$ be the union of their endpoints. The corresponding term, before its sign $(-1)^{|J|}$, counts core solutions containing $U$.
-
-For an edgeless core this term is $\binom{2m-|U|}{m}$, taken as zero if $|U|>m$. A nonbipartite core has no solutions. Otherwise, for a core of positive degree, every component must contribute one entire shore. If $U$ touches both shores of any component the term is zero. If it touches $a$ of the $b$ components without conflict, exactly $2^{b-a}$ choices remain. This evaluates each term in polynomial time. For fixed $r$ we can try all candidate deletion sets until we find a regular core and use that one decomposition.
+For a fixed test panel $i$, process the other panels once in any order. Keep a count $D(s,w)$ of subsets of processed indices having size $s$ and vector of intersection sizes $w=(|C\cap B_{ir}|)_{r=1}^q$. Start with $D(0,0)=1$ and zero elsewhere. When index $\ell$ arrives, form its membership vector $v=(\one_{\ell\in B_{ir}})_{r=1}^q$. Use the recurrence
+\[
+ D_{\rm new}(s,w)=D(s,w)+D(s-1,w-v),
+ \qquad 0\le s\le m,\quad w\in\{0,\ldots,h\}^q,
+\]
+with out-of-range entries zero. The terms count subsets omitting and containing $\ell$. All increments are nonnegative, so a discarded state can never become admissible. Sum $D(m,w)$ over the final states and then over $i$. Two consecutive layers suffice. Each state costs at most $O(q)$ operations per index and all counts have $O(N)$ bits.
 \end{proof}
 
-Thus a single added edge selects an orientation in the hard interior construction, while at either endpoint even a fixed number of added edges preserves tractability.
+The algorithm is polynomial for each fixed $q$, with an exponent depending on $q$. The same recurrence counts hypergraph solutions with one coordinate per edge. In a positive regular instance of degree $d$ there are $md/h$ edges. Hence bounded degree and $h$ at least a fixed positive fraction of $m$ also yield polynomial-time counting.
+
+These results concern exact retrospective enumeration. They give no lower bound for estimating the failure fraction to a specified additive accuracy. Predicting performance on a new panel would also require assumptions relating that panel to the historical data.
 
 # Computational checks
 
-The proofs are independent of the computations. The accompanying programs check three possible sources of error.
+The proofs do not rely on computation. The supplement distinguishes tests of local equations from enumeration of complete instances.
 
-* **Matrix and incidence checks.** Modular elimination certified nonsingularity in 76 cases. A further 304 checks tested the generated structure and assignment encodings. A truth table tested uniqueness of the auxiliary bits for AND.
-* **Unintended solutions.** For 120 instances the solver enumerated all half-sets satisfying the original inequalities. The program compared the entire family with that predicted by direct Boolean enumeration. The 84 instances at $m=16$ cover all 15 cutoffs for three formulas. The remaining 36 at $m=32$ cover selected cutoffs for two formulas. Interior cutoffs include both versions of the construction.
-* **Graph checks.** A separate enumeration examined all 182 labelled regular simple graphs on two, four and six vertices together. For all 6,240 choices of a regular core on four or six vertices and zero, one or two additional edges, direct enumeration agreed with inclusion-exclusion at both endpoints. The supplement also illustrates how adding a common set of padding vertices can change the count.
+**Four-element edges.** Exhausting all $2^{18}$ bit strings for Table \ref{tab:gadget} gave exactly the two extensions in Lemma \ref{lem:gadget}. A separate check reads the table from the manuscript and verifies both parity sums and all 72 vertex pairs. The logical translation was checked on 266,304 ordered formulas of one to three signed triples over two named variables. We checked degrees, linearity and the additional edge on 100 seeded constructions. On seven complete cores with 528 to 1,584 vertices, the solver enumerated all exact bisections without supplied copy constraints. Filtering these solutions by the extra cap gave the predicted assignments. The solver used the regularity identity, so this check does not independently test that identity.
 
-The solver and the assignment routine share the generated instances. This comparison can expose extra solutions to those instances, but cannot certify that the generator implements the proof for all sizes.
+**Variable edge sizes.** Modular elimination verified 76 incidence matrices. We ran 304 structure and witness checks and enumerated all inequality solutions on 120 instances using a shared generator. An independent implementation checked 52 cores and their augmented versions at $m=16$ by matching subset sums from two halves of the vertex set.
 
-The paper and programs are archived at Zenodo, <https://doi.org/10.5281/zenodo.25140347>, and available at <https://github.com/Mind37/half-size-sets>. The code is released under the MIT License.
+**Endpoints and screening.** We checked 182 labelled regular graphs through order six. Inclusion-exclusion agreed with enumeration at both endpoints on 6,240 cores with up to two additions, counting each choice separately. Direct order statistics confirmed 1,440 synthetic screening counts including ties.
+
+**Availability.** An earlier version and its programs are archived at [Zenodo](https://doi.org/10.5281/zenodo.25140347) and linked from the [project repository](https://github.com/Mind37/half-size-sets). The earlier code carries the MIT License. The expanded checks described here accompany this revision.
 
 ## Acknowledgment {.unnumbered}
 
 OpenAI's ChatGPT and Codex assisted with developing the arguments, searching the literature, writing and testing the programs, and drafting the manuscript.
 
 ```{=latex}
-\begin{thebibliography}{9}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
 \bibitem{barish} R. D. Barish and T. Shibuya.
-\href{https://doi.org/10.1007/978-3-032-00281-5_7}{Counting 2-factors of 4-regular bipartite graphs is \#P-complete}.
-In J. Akiyama, H. Ito and T. Sakai (eds.), \emph{Discrete and Computational Geometry, Graphs, and Games}, Lecture Notes in Computer Science, Springer, 2025, 94--103.
+\href{https://doi.org/10.1007/978-3-032-00281-5_7}{Counting 2-factors of 4-regular bipartite graphs is $\#\mathrm{P}$-complete}.
+In J. Akiyama, H. Ito and T. Sakai (eds.), \emph{Discrete and Computational Geometry, Graphs, and Games}, Lecture Notes in Computer Science \textbf{14364} (2025), 94--103.
 
 \bibitem{split} P. Bernstein, C. Bortner, S. Coskey, S. Li and C. Simpson.
 \href{https://ajc.maths.uq.edu.au/pdf/75/ajc_v75_p190.pdf}{The set splittability problem}.
@@ -408,8 +565,17 @@ Ph.D. thesis, Technische Universiteit Eindhoven, 2012.
 \href{https://doi.org/10.1112/jlms/s1-10.37.26}{On representatives of subsets}.
 \emph{J. London Math. Soc.} \textbf{10} (1935), 26--30.
 
+\bibitem{occupation} K. Panagiotou and M. Pasch.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2019.90}{Satisfiability thresholds for regular occupation problems}.
+\emph{46th International Colloquium on Automata, Languages, and Programming}, LIPIcs \textbf{132} (2019), article 90.
+
+\bibitem{scheffler} R. Scheffler.
+\href{https://doi.org/10.1016/j.dam.2022.06.009}{The distance orientation problem}.
+\emph{Discrete Appl. Math.} \textbf{323} (2022), 324--342.
+
 \bibitem{valiant} L. G. Valiant.
 \href{https://doi.org/10.1137/0208032}{The complexity of enumeration and reliability problems}.
 \emph{SIAM J. Comput.} \textbf{8} (1979), 410--421.
 \end{thebibliography}
+\endgroup
 ```

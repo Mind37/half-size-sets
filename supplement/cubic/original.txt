@@ -1,0 +1,4 @@
+[(1, 1, 1)] 1088 vertices 0 core 0 pinned
+[(1, 1, -1)] 1088 vertices 2 core 1 pinned
+[(1, -2, 3)] 1088 vertices 6 core 3 pinned
+[(1, -2, 3), (-1, 2, 4)] 2176 vertices 4 core 2 pinned

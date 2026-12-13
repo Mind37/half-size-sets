@@ -1,0 +1,6 @@
+Cubic equality gadget, complete solution supports: [[3, 4, 6, 7], [0, 1, 2, 5, 8, 9]]
+K4 connector: 2 consistent patterns out of 64
+52 independently generated regular cores and 52 pinned systems matched
+7 graph instances matched direct include/exclude counts
+Arbitrary order can repeat the edge between positions 0 and 1
+Split example: 1088 vertices, 816 distinct rows, all degrees 3, pin distinct

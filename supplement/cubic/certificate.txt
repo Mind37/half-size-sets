@@ -1,0 +1,2 @@
+Displayed rows agree with generator. 72 distinct pairs.
+Local copy and 20 complete cores with disjoint source clauses connected.
