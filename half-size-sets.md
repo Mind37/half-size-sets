@@ -367,6 +367,8 @@ The proofs are independent of the computations. The accompanying programs check 
 
 The solver and the assignment routine share the generated instances. This comparison can expose extra solutions to those instances, but cannot certify that the generator implements the proof for all sizes.
 
+The paper and programs are archived at Zenodo, <https://doi.org/10.5281/zenodo.25140347>, and available at <https://github.com/Mind37/half-size-sets>. The code is released under the MIT License.
+
 ## Acknowledgment {.unnumbered}
 
 OpenAI's ChatGPT and Codex assisted with developing the arguments, searching the literature, writing and testing the programs, and drafting the manuscript.

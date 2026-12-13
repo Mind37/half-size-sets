@@ -2,6 +2,13 @@
 
 Bill Parker, Mind37, December 2026.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25140347.svg)](https://doi.org/10.5281/zenodo.25140347)
+
+Archived at Zenodo: [10.5281/zenodo.25140347](https://doi.org/10.5281/zenodo.25140347) always resolves to the latest
+version.
+- **Version 1.0.1** adds this DOI to the paper; the code is unchanged.
+- **Version 1.0.0** is [10.5281/zenodo.25140348](https://doi.org/10.5281/zenodo.25140348).
+
 Suppose we must select half of a population while taking at most half of each of several overlapping groups. If
 everyone belongs to the same number of groups, every group must split exactly in half. Does that extra structure make
 the number of possible selections easier to count? This repository holds the paper
