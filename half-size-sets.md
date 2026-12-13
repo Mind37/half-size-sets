@@ -33,13 +33,13 @@ abstract: |
 
 # Introduction
 
-Suppose we must select half of a population while taking at most half of each of several overlapping groups. If everyone belongs to the same positive number of groups, the total number of available places equals the total number of memberships of the selected people. Every group must split exactly in half. How hard is it to find such a selection, and how hard is it to count them?
+Suppose we must select half of a population while taking at most half of each of several overlapping groups. If everyone belongs to the same positive number of groups, counting memberships shows that every group must split exactly in half. How hard is it to find one selection? How hard is it to count them all?
 
-For groups of four, the answers diverge. When each person belongs to two groups, an Euler tour gives a selection, yet counting the selections is already hard. A third membership suffices to make even the existence question hard. This remains true when no two groups have more than one member in common. We prove the counting statement by representing each Boolean assignment with a pair of complementary selections. A single additional group chooses one of the two orientations.
+For groups of four, the answers diverge. When each person belongs to two groups, an Euler tour gives a selection, yet counting is already hard. A third membership makes even the existence question hard in the worst case, although we can require that two groups share at most one member. We encode each satisfying assignment by two complementary selections. A single extra group picks one of the two.
 
-Two different constructions explain the scope of this phenomenon. The first minimizes the regular degree needed for decision hardness at edge size four. Its central step is to make many copies of a Boolean variable agree, with a unique way to complete each consistent choice. The second permits the edge size to depend on the number of vertices. It balances incidences across all vertices while keeping the number of edges fixed at three times the size of the selection.
+The distinction matters in molecular screening. Suppose a team has ranked compounds in 21 historical panels and knows the five experimental leaders in each. Hold out one panel for testing. There are $\binom{20}{10}=184{,}756$ ways to choose ten of the remaining panels to set a screening cutoff. A shortlist that retains all five leaders for one choice may drop a leader for another. How often would that happen across all choices?
 
-The motivating application is retrospective screening. Given ranked panels of compounds, one can ask how many choices of calibration panels lead to the loss of a protected compound. We translate this question into intersection constraints and identify a tractable regime when the number of ranking rules is fixed.
+Section 7 shows how to compute this fraction exactly for a fixed number of rules sharing a common ranking. A team could compare a stricter cutoff with a more permissive one, weighing the reduction in historical misses against the number of additional compounds sent for testing. The calculation measures sensitivity to the choice of calibration panels. Predicting the outcome on a new panel requires further assumptions.
 
 # Framework and main results
 
@@ -521,6 +521,14 @@ The proofs do not rely on computation. The supplement distinguishes tests of loc
 
 **Endpoints and screening.** We checked 182 labelled regular graphs through order six. Inclusion-exclusion agreed with enumeration at both endpoints on 6,240 cores with up to two additions, counting each choice separately. Direct order statistics confirmed 1,440 synthetic screening counts including ties.
 
+# Conclusion
+
+For four-element groups, the difficulty of counting appears one degree before the difficulty of finding a solution. At degree two, every instance has a feasible selection, yet counting is $\cp$-complete under counting reductions. At degree three, even deciding existence is $\np$-complete on connected linear hypergraphs. The difference between a feasible encoding and a count-preserving one is crucial here. The equality gadget gives each consistent choice a unique extension, and the lower bound shows why a smaller gadget with the same degree and intersection constraints cannot do so.
+
+Regularity also explains the role of complementary pairs. Every solution of a regular instance comes with its complement. For every prescribed interior edge size in Theorem \ref{thm:reg}, one additional edge can select exactly one member of each pair in our construction. At the graph endpoints, counting remains polynomial after any fixed number of edge additions.
+
+For screening, the practical distinction is how much information must be tracked as calibration panels are chosen. When the rules share an ordering, a shortlist misses a protected compound precisely when it misses the last protected compound in that order. The dynamic program therefore needs only the sample size and one count per rule. The number of states grows exponentially with the number of rules for a fixed positive cutoff index. A useful direction for further work is to exploit overlap among the sets of panels that meet or exceed each rule’s threshold to reduce the number of states needed for exact counting.
+
 **Availability.** An earlier version and its programs are archived at [Zenodo](https://doi.org/10.5281/zenodo.25140347) and linked from the [project repository](https://github.com/Mind37/half-size-sets). The earlier code carries the MIT License. The expanded checks described here accompany this revision.
 
 ## Acknowledgment {.unnumbered}
@@ -528,6 +536,7 @@ The proofs do not rely on computation. The supplement distinguishes tests of loc
 OpenAI's ChatGPT and Codex assisted with developing the arguments, searching the literature, writing and testing the programs, and drafting the manuscript.
 
 ```{=latex}
+\clearpage
 \begingroup
 \small
 \begin{thebibliography}{99}
