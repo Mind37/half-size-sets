@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Counting half-size independent sets in regular and nearly regular uniform hypergraphs: paper and code"
+authors:
+  - family-names: Parker
+    given-names: Bill
+    affiliation: Mind37
+type: software
+license: MIT
+repository-code: "https://github.com/Mind37/half-size-sets"
+version: "1.0.0"
+date-released: "2026-12-12"
+keywords:
+  - hypergraphs
+  - independent sets
+  - exact bisection
+  - counting complexity
+  - "#P-completeness"
+  - parsimonious reductions
+  - screening

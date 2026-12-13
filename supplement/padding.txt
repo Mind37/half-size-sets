@@ -1,0 +1,3 @@
+common padding 2 edges: 4 original, 12 padded, 4 skip both new vertices
+common padding 6 edges: 0 original, 4 padded, 4 skip both new vertices
+regular graphs verified 182

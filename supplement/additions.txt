@@ -1,0 +1,1 @@
+Regular cores with 0 to 2 added edges checked at both endpoints: 6240
