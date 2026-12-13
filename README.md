@@ -6,7 +6,7 @@ Bill Parker, Mind37, December 2026.
 
 The Zenodo archive [10.5281/zenodo.25140347](https://doi.org/10.5281/zenodo.25140347) always resolves to the latest
 version.
-- **Version 1.1.0** is the revised paper. It adds the degree-three theorem for four-element edges, the equality gadget
+- **Version 1.1.0** is [10.5281/zenodo.25143455](https://doi.org/10.5281/zenodo.25143455), the revised paper. It adds the degree-three theorem for four-element edges, the equality gadget
   and its size bound, and an exact algorithm for the screening application, together with their checks.
 - **Version 1.0.1** is [10.5281/zenodo.25140357](https://doi.org/10.5281/zenodo.25140357). It adds the DOI to the
   first paper; its code is unchanged from 1.0.0.
